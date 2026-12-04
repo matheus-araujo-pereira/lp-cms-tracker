@@ -1,4 +1,10 @@
-import type { LandingSection, PortfolioCase, SiteSettings } from "@/lib/types";
+import type {
+  LandingSection,
+  Lead,
+  PortfolioCase,
+  SiteSettings,
+  TrackingEvent,
+} from "@/lib/types";
 
 const SEED_TIMESTAMP = "2026-01-01T00:00:00.000Z";
 
@@ -123,5 +129,88 @@ export const FALLBACK_PORTFOLIO_CASES: PortfolioCase[] = [
     sort_order: 3,
     is_published: true,
     created_at: SEED_TIMESTAMP,
+  },
+];
+
+export const FALLBACK_DEMO_LEADS: Lead[] = [
+  {
+    id: "demo-lead-1",
+    name: "Camila Ferreira",
+    email: "camila@clinicavita.com.br",
+    phone: "(11) 98765-4321",
+    company: "Clínica Vita Odontologia",
+    message:
+      "Precisamos de uma landing page para campanha de implantes no Google Ads com WhatsApp rastreado.",
+    source_page: "/",
+    utm_source: "99freelas",
+    utm_medium: "portfolio",
+    utm_campaign: "demo_lp_comercial",
+    created_at: "2026-01-12T14:30:00.000Z",
+  },
+  {
+    id: "demo-lead-2",
+    name: "Rafael Andrade",
+    email: "rafael@andradeconsultoria.com.br",
+    phone: "(21) 99123-4567",
+    company: "Andrade Consultoria B2B",
+    message:
+      "Queremos editar textos e cases sem depender de dev e integrar Meta Pixel + GA4.",
+    source_page: "/",
+    utm_source: "google",
+    utm_medium: "cpc",
+    utm_campaign: "lp_b2b_2026",
+    created_at: "2026-01-11T18:15:00.000Z",
+  },
+];
+
+export const FALLBACK_DEMO_EVENTS: TrackingEvent[] = [
+  {
+    id: "demo-event-1",
+    event_name: "lead_submit",
+    element_id: "lead_capture_form",
+    element_label: "Envio de Formulário de Orçamento",
+    target_url: "/api/leads",
+    metadata: {
+      page_path: "/",
+      utm_source: "99freelas",
+      utm_medium: "portfolio",
+    },
+    created_at: "2026-01-12T14:30:05.000Z",
+  },
+  {
+    id: "demo-event-2",
+    event_name: "whatsapp_click",
+    element_id: "hero_whatsapp_primary",
+    element_label: "Solicitar orçamento no WhatsApp",
+    target_url: "https://wa.me/5511999999999",
+    metadata: {
+      page_path: "/",
+      channel: "whatsapp",
+      utm_source: "99freelas",
+    },
+    created_at: "2026-01-12T14:25:12.000Z",
+  },
+  {
+    id: "demo-event-3",
+    event_name: "portfolio_view",
+    element_id: "portfolio_section",
+    element_label: "Seção de Cases de Portfólio",
+    target_url: null,
+    metadata: {
+      page_path: "/",
+    },
+    created_at: "2026-01-12T14:22:00.000Z",
+  },
+  {
+    id: "demo-event-4",
+    event_name: "page_view",
+    element_id: "landing_page",
+    element_label: "Landing Pages Comerciais com CMS e Rastreamento",
+    target_url: "/?utm_source=99freelas",
+    metadata: {
+      page_path: "/",
+      utm_source: "99freelas",
+    },
+    created_at: "2026-01-12T14:20:00.000Z",
   },
 ];

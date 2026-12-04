@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordDemoEvent } from "@/lib/demo-store";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 
 const optionalTrimmedString = (max: number) =>
@@ -61,11 +62,20 @@ export async function POST(request: Request) {
   const supabase = createSupabaseServiceClient();
 
   if (!supabase) {
+    const demoEvent = recordDemoEvent({
+      event_name: payload.event_name,
+      element_id: payload.element_id,
+      element_label: payload.element_label,
+      target_url: payload.target_url,
+      metadata: payload.metadata,
+    });
+
     return Response.json(
       {
         ok: true,
         persisted: false,
         mode: "demo_fallback",
+        eventId: demoEvent.id,
         event_name: payload.event_name,
       },
       { status: 200 }

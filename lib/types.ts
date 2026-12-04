@@ -81,3 +81,12 @@ export interface LandingPageData {
   cases: PortfolioCase[];
   dataSource: "supabase" | "fallback";
 }
+
+export interface AdminDashboardData {
+  settings: SiteSettings;
+  sections: LandingSection[];
+  cases: PortfolioCase[];
+  leads: Lead[];
+  events: TrackingEvent[];
+  dataSource: "supabase" | "fallback";
+}

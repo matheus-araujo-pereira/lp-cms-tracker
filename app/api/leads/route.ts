@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordDemoLead } from "@/lib/demo-store";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 
 const optionalTrimmedString = (max: number) =>
@@ -75,20 +76,33 @@ export async function POST(request: Request) {
   const supabase = createSupabaseServiceClient();
 
   if (!supabase) {
+    const demoLead = recordDemoLead({
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      company: payload.company,
+      message: payload.message,
+      source_page: payload.source_page,
+      utm_source: payload.utm_source,
+      utm_medium: payload.utm_medium,
+      utm_campaign: payload.utm_campaign,
+    });
+
     return Response.json(
       {
         ok: true,
         persisted: false,
         mode: "demo_fallback",
+        leadId: demoLead.id,
         message:
-          "Solicitação validada em modo demonstração. Configure as variáveis do Supabase no .env.local para gravar leads no banco.",
+          "Solicitação validada em modo demonstração (visível no /admin desta sessão). Configure o Supabase no .env.local para gravar no banco.",
         lead: {
-          name: payload.name,
-          email: payload.email,
-          source_page: payload.source_page,
-          utm_source: payload.utm_source,
-          utm_medium: payload.utm_medium,
-          utm_campaign: payload.utm_campaign,
+          name: demoLead.name,
+          email: demoLead.email,
+          source_page: demoLead.source_page,
+          utm_source: demoLead.utm_source,
+          utm_medium: demoLead.utm_medium,
+          utm_campaign: demoLead.utm_campaign,
         },
       },
       { status: 202 }

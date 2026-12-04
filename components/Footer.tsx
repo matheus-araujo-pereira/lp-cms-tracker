@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 
 interface FooterProps {
@@ -24,6 +25,12 @@ export function Footer({ settings, dataSource }: FooterProps) {
             Fonte:{" "}
             {dataSource === "supabase" ? "Supabase Live" : "Seed Local Fallback"}
           </span>
+          <Link
+            href="/admin"
+            className="font-semibold text-slate-200 transition-colors hover:text-emerald-400"
+          >
+            Painel /admin
+          </Link>
           <a
             href="/api/health"
             target="_blank"
