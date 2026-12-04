@@ -1,8 +1,13 @@
 # LP CMS Tracker
 
-Vitrine demonstrativa full-stack de portfólio comercial (para clientes e **99Freelas**), reunindo **Landing Page de alta conversão**, **painel CMS sem código (`/admin`)**, **captação de leads com atribuição UTM** e **rastreamento de eventos** (GA4, Meta Pixel, `dataLayer` e API first-party).
+Vitrine demonstrativa full-stack de portfólio comercial para clientes e **99Freelas**, reunindo **Landing Page dinâmica de alta conversão**, **painel CMS sem código (`/admin`)**, **captação de leads com atribuição UTM**, **rastreamento de eventos** (GA4, Meta Pixel, `dataLayer` e API first-party) e **suíte automatizada de testes (Vitest + Playwright E2E)**.
 
-> **Modo Vitrine Autossuficiente:** este projeto opera por padrão com estado demonstrativo em memória (`lib/demo-store.ts` + `lib/fallback-data.ts`), **sem exigir banco externo nem variáveis do Supabase** para rodar localmente ou subir na Vercel. O arquivo [`supabase/schema.sql`](supabase/schema.sql) permanece incluído como referência pronta da modelagem SQL usada em entregas reais para clientes.
+**Demo publicada em produção (Vercel):** https://lp-cms-tracker.vercel.app/
+- Landing Page com UTMs de exemplo: https://lp-cms-tracker.vercel.app/?utm_source=99freelas&utm_medium=portfolio&utm_campaign=demo
+- Painel CMS & Analytics: https://lp-cms-tracker.vercel.app/admin
+- Healthcheck da API: https://lp-cms-tracker.vercel.app/api/health
+
+> **Modo Vitrine Autossuficiente:** o projeto opera por padrão com estado demonstrativo em memória (`lib/demo-store.ts` + `lib/fallback-data.ts`), **sem exigir banco externo nem variáveis do Supabase** para rodar localmente ou na Vercel. O arquivo [`supabase/schema.sql`](supabase/schema.sql) permanece incluído como referência pronta da modelagem SQL adotada em projetos reais.
 
 ## Visão Geral do Case (99Freelas)
 
@@ -12,13 +17,14 @@ Clientes que contratam landing pages comerciais normalmente precisam de três pi
 2. **Captação confiável**: validar e registrar leads com origem da página e parâmetros UTM (`utm_source`, `utm_medium`, `utm_campaign`).
 3. **Mensuração de performance**: acompanhar cliques em CTAs, WhatsApp dinâmico, envios de formulário e eventos no `dataLayer`, Meta Pixel (`fbq`), Google Analytics 4 (`gtag`) e monitor ao vivo na própria página.
 
-## Arquitetura
+## Resumo da Arquitetura
 
-- **Framework**: Next.js 16 (App Router na raiz em `app/`, sem `src/`, com Cache Components)
-- **Linguagem**: TypeScript (`strict: true`) + validação com Zod
-- **Estilização**: Tailwind CSS v4
-- **Estado Vitrine / Demo**: `lib/demo-store.ts` + `lib/fallback-data.ts` com revalidação sob demanda (`revalidateTag("landing", { expire: 0 })` + `revalidatePath("/")`) e botão de restauração do seed inicial
-- **Referência SQL**: [`supabase/schema.sql`](supabase/schema.sql) documentando as tabelas (`site_settings`, `landing_sections`, `portfolio_cases`, `leads`, `tracking_events`), índices e seed em português
+- **Landing Page Dinâmica (`/`)**: Next.js 16 (App Router na raiz em `app/`, sem `src/`, Cache Components) + TypeScript (`strict: true`) + Tailwind CSS v4, com seções, cases de portfólio, WhatsApp dinâmico e SEO (`generateMetadata`) carregados dinamicamente.
+- **Painel CMS Sem Código (`/admin`)**: edição em tempo real de `site_settings`, `landing_sections` e `portfolio_cases`, resumo visual de leads e eventos, autenticação opcional via `ADMIN_ACCESS_KEY` (`cookie HttpOnly`) e botão para restaurar o seed inicial da vitrine (`POST /api/admin/reset-demo`).
+- **Rastreamento de CTAs, WhatsApp, Pixels e Eventos**: camada configurável (`lib/tracking.ts`, `TrackingProvider`, `TrackingScripts`) com disparo integrado para `window.dataLayer`, Google Analytics 4 (`gtag`), Meta Pixel (`fbq`) e `POST /api/events`, além de monitor de eventos ao vivo na LP.
+- **Captura de Leads com UTMs**: formulário validado com Zod no cliente e servidor (`POST /api/leads`) com captura automática de `source_page`, `utm_source`, `utm_medium` e `utm_campaign`.
+- **Qualidade e Testes Automatizados**: testes unitários/de integração com **Vitest** (`tests/unit/`) e testes de ponta a ponta em navegador real com **Playwright E2E** (`tests/e2e/`).
+- **Deploy em Produção na Vercel**: vitrine 100% autossuficiente publicada em https://lp-cms-tracker.vercel.app/ como case demonstrativo para projetos no **99Freelas** (mantendo [`supabase/schema.sql`](supabase/schema.sql) como referência SQL).
 
 ### Estrutura Principal
 
@@ -53,6 +59,11 @@ Clientes que contratam landing pages comerciais normalmente precisam de três pi
 │   └── types.ts                  # Tipos compartilhados
 ├── supabase/
 │   └── schema.sql                # Schema SQL de referência para projetos em produção
+├── tests/
+│   ├── unit/                     # Testes Vitest (API routes e lib/tracking.ts)
+│   └── e2e/                      # Testes Playwright E2E (/ e /admin)
+├── playwright.config.ts
+├── vitest.config.ts
 └── .env.example
 ```
 
@@ -97,7 +108,9 @@ npm run dev
 
 ## Deploy na Vercel
 
-Basta importar o repositório na Vercel com o preset padrão de **Next.js** — o projeto compila e funciona imediatamente sem configurar banco de dados externo. Opcionalmente, defina `NEXT_PUBLIC_SITE_URL` (URL do deploy) e `ADMIN_ACCESS_KEY` nas variáveis de ambiente da Vercel.
+O projeto está publicado em produção em **https://lp-cms-tracker.vercel.app/**.
+
+Para replicar o deploy, basta importar o repositório na Vercel com o preset padrão de **Next.js** — a aplicação compila e funciona imediatamente em modo vitrine sem configurar banco de dados externo. Opcionalmente, defina `NEXT_PUBLIC_SITE_URL` e `ADMIN_ACCESS_KEY` nas variáveis de ambiente da Vercel.
 
 ## Testes Automatizados e Validações
 
