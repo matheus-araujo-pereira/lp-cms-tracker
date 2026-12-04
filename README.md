@@ -99,7 +99,24 @@ npm run dev
 
 Basta importar o repositório na Vercel com o preset padrão de **Next.js** — o projeto compila e funciona imediatamente sem configurar banco de dados externo. Opcionalmente, defina `NEXT_PUBLIC_SITE_URL` (URL do deploy) e `ADMIN_ACCESS_KEY` nas variáveis de ambiente da Vercel.
 
-## Validações
+## Testes Automatizados e Validações
+
+O projeto conta com testes unitários/de integração (**Vitest**) e testes E2E reais em navegador (**Playwright** com `webServer` automático na porta `3100`):
+
+```bash
+# Testes unitários e de integração (API /api/health, /api/leads, /api/events e lib/tracking.ts)
+npm run test:unit
+
+# Testes E2E com Playwright (sobe o app automaticamente e valida / e /admin)
+npm run test:e2e
+
+# Executar todas as suítes
+npm test
+```
+
+> Na primeira execução em um ambiente novo, garanta que o Chromium do Playwright esteja instalado com `npx playwright install chromium`.
+
+### Qualidade e Build
 
 ```bash
 npm run lint
