@@ -152,16 +152,10 @@ export function AdminDashboard({
                 Painel Administrativo — LP CMS Tracker
               </h1>
               <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px]">
-                <span
-                  className={`rounded-full px-2 py-0.5 font-semibold ${
-                    data.dataSource === "supabase"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-amber-50 text-amber-700"
-                  }`}
-                >
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
                   {data.dataSource === "supabase"
                     ? "Supabase Conectado"
-                    : "Modo Fallback / Demo"}
+                    : "Vitrine Interativa (em memória)"}
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 font-semibold ${
@@ -188,14 +182,14 @@ export function AdminDashboard({
               {refreshing ? "Atualizando..." : "Atualizar"}
             </button>
 
-            {data.dataSource === "fallback" ? (
+            {data.dataSource === "demo" ? (
               <button
                 type="button"
                 onClick={handleResetDemo}
                 disabled={resetting}
-                className="cursor-pointer rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 disabled:opacity-60"
+                className="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-60"
               >
-                {resetting ? "Restaurando..." : "Restaurar seed"}
+                {resetting ? "Restaurando..." : "Restaurar vitrine"}
               </button>
             ) : null}
 
@@ -243,36 +237,27 @@ export function AdminDashboard({
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        {data.dataSource === "fallback" || !isKeyRequired ? (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-xs leading-relaxed text-amber-900">
-            <p className="font-semibold">
-              Ambiente em modo demonstração / local
-            </p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4">
-              {data.dataSource === "fallback" ? (
-                <li>
-                  Variáveis do Supabase não detectadas: alterações são aplicadas
-                  na sessão/memória do servidor para teste imediato na LP.
-                  Configure{" "}
-                  <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-                  <code className="font-mono">
-                    NEXT_PUBLIC_SUPABASE_ANON_KEY
-                  </code>{" "}
-                  e{" "}
-                  <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
-                  para persistir no PostgreSQL.
-                </li>
-              ) : null}
-              {!isKeyRequired ? (
-                <li>
-                  <code className="font-mono">ADMIN_ACCESS_KEY</code> não
-                  definida: edição liberada sem login para facilitar testes
-                  locais. Defina a chave em produção para exigir autenticação.
-                </li>
-              ) : null}
-            </ul>
-          </div>
-        ) : null}
+        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 px-5 py-4 text-xs leading-relaxed text-indigo-950">
+          <p className="font-semibold">
+            Vitrine Interativa Autossuficiente (sem banco externo obrigatório)
+          </p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            <li>
+              Alterações em textos, SEO, pixels, seções, cases, leads e eventos
+              operam em memória na sessão do servidor e atualizam a Landing Page
+              em tempo real — use <strong>Restaurar vitrine</strong> a qualquer
+              momento para voltar ao conteúdo inicial.
+            </li>
+            {!isKeyRequired ? (
+              <li>
+                <code className="font-mono">ADMIN_ACCESS_KEY</code> não
+                definida: painel aberto para facilitar a demonstração a
+                clientes. Defina a variável na Vercel se quiser proteger o
+                acesso com chave.
+              </li>
+            ) : null}
+          </ul>
+        </div>
 
         {toast ? (
           <div

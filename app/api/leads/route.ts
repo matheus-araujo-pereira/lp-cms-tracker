@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { recordDemoLead } from "@/lib/demo-store";
-import { createSupabaseServiceClient } from "@/lib/supabase/server";
 
 const optionalTrimmedString = (max: number) =>
   z
@@ -73,92 +72,36 @@ export async function POST(request: Request) {
   }
 
   const payload = parsed.data;
-  const supabase = createSupabaseServiceClient();
+  const demoLead = recordDemoLead({
+    name: payload.name,
+    email: payload.email,
+    phone: payload.phone,
+    company: payload.company,
+    message: payload.message,
+    source_page: payload.source_page,
+    utm_source: payload.utm_source,
+    utm_medium: payload.utm_medium,
+    utm_campaign: payload.utm_campaign,
+  });
 
-  if (!supabase) {
-    const demoLead = recordDemoLead({
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-      company: payload.company,
-      message: payload.message,
-      source_page: payload.source_page,
-      utm_source: payload.utm_source,
-      utm_medium: payload.utm_medium,
-      utm_campaign: payload.utm_campaign,
-    });
-
-    return Response.json(
-      {
-        ok: true,
-        persisted: false,
-        mode: "demo_fallback",
-        leadId: demoLead.id,
-        message:
-          "Solicitação validada em modo demonstração (visível no /admin desta sessão). Configure o Supabase no .env.local para gravar no banco.",
-        lead: {
-          name: demoLead.name,
-          email: demoLead.email,
-          source_page: demoLead.source_page,
-          utm_source: demoLead.utm_source,
-          utm_medium: demoLead.utm_medium,
-          utm_campaign: demoLead.utm_campaign,
-        },
+  return Response.json(
+    {
+      ok: true,
+      persisted: true,
+      mode: "demo_vitrine",
+      leadId: demoLead.id,
+      createdAt: demoLead.created_at,
+      message:
+        "Briefing recebido com sucesso na vitrine interativa! Você já pode acompanhá-lo no painel /admin.",
+      lead: {
+        name: demoLead.name,
+        email: demoLead.email,
+        source_page: demoLead.source_page,
+        utm_source: demoLead.utm_source,
+        utm_medium: demoLead.utm_medium,
+        utm_campaign: demoLead.utm_campaign,
       },
-      { status: 202 }
-    );
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from("leads")
-      .insert({
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        company: payload.company,
-        message: payload.message,
-        source_page: payload.source_page,
-        utm_source: payload.utm_source,
-        utm_medium: payload.utm_medium,
-        utm_campaign: payload.utm_campaign,
-      })
-      .select("id, created_at")
-      .single();
-
-    if (error) {
-      console.error("[api/leads] Erro ao inserir lead no Supabase:", error);
-      return Response.json(
-        {
-          ok: false,
-          persisted: false,
-          error:
-            "Não foi possível salvar seu contato no momento. Tente novamente ou chame pelo WhatsApp.",
-        },
-        { status: 502 }
-      );
-    }
-
-    return Response.json(
-      {
-        ok: true,
-        persisted: true,
-        leadId: data.id,
-        createdAt: data.created_at,
-        message:
-          "Recebemos seu briefing com sucesso! Entraremos em contato em breve.",
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    console.error("[api/leads] Exceção ao processar lead:", error);
-    return Response.json(
-      {
-        ok: false,
-        persisted: false,
-        error: "Erro interno ao registrar o lead. Tente novamente.",
-      },
-      { status: 500 }
-    );
-  }
+    },
+    { status: 201 }
+  );
 }

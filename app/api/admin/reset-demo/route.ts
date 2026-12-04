@@ -1,9 +1,6 @@
 import { isAdminRequestAuthorized } from "@/lib/admin/auth";
 import { resetDemoStore } from "@/lib/demo-store";
-import {
-  isSupabaseConfigured,
-  revalidateLandingCache,
-} from "@/lib/supabase/server";
+import { revalidateLandingCache } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   const authorized = await isAdminRequestAuthorized(request);
@@ -14,16 +11,6 @@ export async function POST(request: Request) {
     );
   }
 
-  if (isSupabaseConfigured()) {
-    return Response.json(
-      {
-        ok: false,
-        error: "Reset de demonstração disponível apenas em modo fallback local.",
-      },
-      { status: 400 }
-    );
-  }
-
   const snapshot = resetDemoStore();
   revalidateLandingCache();
 
@@ -31,8 +18,8 @@ export async function POST(request: Request) {
     {
       ok: true,
       ...snapshot,
-      dataSource: "fallback",
-      message: "Estado de demonstração restaurado para o seed inicial.",
+      dataSource: "demo",
+      message: "Vitrine restaurada para o conteúdo demonstrativo inicial.",
     },
     { status: 200 }
   );

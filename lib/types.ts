@@ -75,11 +75,13 @@ export interface TrackingConfig {
   whatsappDefaultMsg: string;
 }
 
+export type DataSourceMode = "demo" | "supabase";
+
 export interface LandingPageData {
   settings: SiteSettings;
   sections: LandingSection[];
   cases: PortfolioCase[];
-  dataSource: "supabase" | "fallback";
+  dataSource: DataSourceMode;
 }
 
 export interface AdminDashboardData {
@@ -88,5 +90,5 @@ export interface AdminDashboardData {
   cases: PortfolioCase[];
   leads: Lead[];
   events: TrackingEvent[];
-  dataSource: "supabase" | "fallback";
+  dataSource: DataSourceMode;
 }

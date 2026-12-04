@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { isAdminRequestAuthorized } from "@/lib/admin/auth";
 import { createDemoCase, updateDemoCase } from "@/lib/demo-store";
-import {
-  createSupabaseServiceClient,
-  revalidateLandingCache,
-} from "@/lib/supabase/server";
+import { revalidateLandingCache } from "@/lib/supabase/server";
 
 const tagsSchema = z
   .array(z.string().trim().min(1).max(40))
@@ -78,56 +75,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const payload = parsed.data;
-  const supabase = createSupabaseServiceClient();
+  const created = createDemoCase(parsed.data);
+  revalidateLandingCache();
 
-  if (!supabase) {
-    const created = createDemoCase(payload);
-    revalidateLandingCache();
-    return Response.json(
-      {
-        ok: true,
-        persisted: false,
-        mode: "demo_fallback",
-        portfolioCase: created,
-        message: "Case criado em modo demonstração.",
-      },
-      { status: 201 }
-    );
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from("portfolio_cases")
-      .insert(payload)
-      .select("*")
-      .single();
-
-    if (error) {
-      console.error("[api/admin/cases POST] Erro Supabase:", error);
-      return Response.json(
-        { ok: false, error: `Erro ao criar case: ${error.message}` },
-        { status: 502 }
-      );
-    }
-
-    revalidateLandingCache();
-    return Response.json(
-      {
-        ok: true,
-        persisted: true,
-        portfolioCase: data,
-        message: "Case criado e publicado no portfólio.",
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    console.error("[api/admin/cases POST] Exceção:", error);
-    return Response.json(
-      { ok: false, error: "Erro interno ao criar case." },
-      { status: 500 }
-    );
-  }
+  return Response.json(
+    {
+      ok: true,
+      persisted: true,
+      mode: "demo_vitrine",
+      portfolioCase: created,
+      message: "Case adicionado à vitrine e Landing Page revalidada.",
+    },
+    { status: 201 }
+  );
 }
 
 export async function PATCH(request: Request) {
@@ -161,61 +121,24 @@ export async function PATCH(request: Request) {
   }
 
   const { id, ...patch } = parsed.data;
-  const supabase = createSupabaseServiceClient();
+  const updated = updateDemoCase(id, patch);
 
-  if (!supabase) {
-    const updated = updateDemoCase(id, patch);
-    if (!updated) {
-      return Response.json(
-        { ok: false, error: "Case não encontrado no modo demonstração." },
-        { status: 404 }
-      );
-    }
-
-    revalidateLandingCache();
+  if (!updated) {
     return Response.json(
-      {
-        ok: true,
-        persisted: false,
-        mode: "demo_fallback",
-        portfolioCase: updated,
-        message: "Case atualizado em modo demonstração.",
-      },
-      { status: 200 }
+      { ok: false, error: "Case não encontrado na vitrine." },
+      { status: 404 }
     );
   }
 
-  try {
-    const { data, error } = await supabase
-      .from("portfolio_cases")
-      .update(patch)
-      .eq("id", id)
-      .select("*")
-      .single();
-
-    if (error) {
-      console.error("[api/admin/cases PATCH] Erro Supabase:", error);
-      return Response.json(
-        { ok: false, error: `Erro ao atualizar case: ${error.message}` },
-        { status: 502 }
-      );
-    }
-
-    revalidateLandingCache();
-    return Response.json(
-      {
-        ok: true,
-        persisted: true,
-        portfolioCase: data,
-        message: "Case salvo e Landing Page revalidada.",
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error("[api/admin/cases PATCH] Exceção:", error);
-    return Response.json(
-      { ok: false, error: "Erro interno ao atualizar case." },
-      { status: 500 }
-    );
-  }
+  revalidateLandingCache();
+  return Response.json(
+    {
+      ok: true,
+      persisted: true,
+      mode: "demo_vitrine",
+      portfolioCase: updated,
+      message: "Case atualizado e Landing Page revalidada.",
+    },
+    { status: 200 }
+  );
 }

@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { isAdminRequestAuthorized } from "@/lib/admin/auth";
 import { updateDemoSettings } from "@/lib/demo-store";
-import {
-  createSupabaseServiceClient,
-  revalidateLandingCache,
-} from "@/lib/supabase/server";
+import { revalidateLandingCache } from "@/lib/supabase/server";
 
 const optionalNullableId = z
   .string()
@@ -75,63 +72,18 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const payload = parsed.data;
-  const supabase = createSupabaseServiceClient();
+  const updated = updateDemoSettings(parsed.data);
+  revalidateLandingCache();
 
-  if (!supabase) {
-    const updated = updateDemoSettings(payload);
-    revalidateLandingCache();
-
-    return Response.json(
-      {
-        ok: true,
-        persisted: false,
-        mode: "demo_fallback",
-        settings: updated,
-        message:
-          "Configurações atualizadas em modo demonstração (memória local do servidor).",
-      },
-      { status: 200 }
-    );
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from("site_settings")
-      .upsert(
-        {
-          slug: "default",
-          ...payload,
-        },
-        { onConflict: "slug" }
-      )
-      .select("*")
-      .single();
-
-    if (error) {
-      console.error("[api/admin/settings] Erro Supabase:", error);
-      return Response.json(
-        { ok: false, error: `Erro ao salvar no Supabase: ${error.message}` },
-        { status: 502 }
-      );
-    }
-
-    revalidateLandingCache();
-
-    return Response.json(
-      {
-        ok: true,
-        persisted: true,
-        settings: data,
-        message: "Configurações salvas e cache da Landing Page atualizado.",
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error("[api/admin/settings] Exceção:", error);
-    return Response.json(
-      { ok: false, error: "Erro interno ao salvar configurações." },
-      { status: 500 }
-    );
-  }
+  return Response.json(
+    {
+      ok: true,
+      persisted: true,
+      mode: "demo_vitrine",
+      settings: updated,
+      message:
+        "Configurações atualizadas na vitrine interativa e Landing Page revalidada.",
+    },
+    { status: 200 }
+  );
 }

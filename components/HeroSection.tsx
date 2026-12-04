@@ -2,12 +2,12 @@
 
 import { TrackedLink } from "@/components/TrackedLink";
 import { useTracking } from "@/components/TrackingProvider";
-import type { LandingSection, SiteSettings } from "@/lib/types";
+import type { DataSourceMode, LandingSection, SiteSettings } from "@/lib/types";
 
 interface HeroSectionProps {
   section: LandingSection;
   settings: SiteSettings;
-  dataSource: "supabase" | "fallback";
+  dataSource: DataSourceMode;
 }
 
 export function HeroSection({
@@ -34,7 +34,7 @@ export function HeroSection({
         <div className="space-y-7 lg:col-span-7">
           <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span>Case Demonstrativo 99Freelas • Next.js + Supabase</span>
+            <span>Vitrine Interativa 99Freelas • Next.js CMS &amp; Tracking</span>
           </div>
 
           <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.1]">
@@ -91,7 +91,7 @@ export function HeroSection({
                 Gestão de Conteúdo
               </dt>
               <dd className="mt-1 text-lg font-bold text-white">
-                CMS em Supabase
+                Painel /admin
               </dd>
             </div>
             <div className="col-span-2 sm:col-span-1">
@@ -116,8 +116,8 @@ export function HeroSection({
                   Arquitetura Pronta para Tráfego Pago
                 </h2>
               </div>
-              <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 font-mono text-[11px] text-slate-300">
-                {dataSource === "supabase" ? "DB: Supabase" : "DB: Seed Demo"}
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
+                {dataSource === "supabase" ? "DB: Supabase" : "Vitrine Demo"}
               </span>
             </div>
 

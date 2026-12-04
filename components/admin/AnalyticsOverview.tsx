@@ -1,13 +1,13 @@
 "use client";
 
-import type { Lead, TrackingEvent } from "@/lib/types";
+import type { DataSourceMode, Lead, TrackingEvent } from "@/lib/types";
 
 interface AnalyticsOverviewProps {
   leads: Lead[];
   events: TrackingEvent[];
   activeSectionsCount: number;
   publishedCasesCount: number;
-  dataSource: "supabase" | "fallback";
+  dataSource: DataSourceMode;
 }
 
 function formatDate(iso: string): string {
@@ -61,7 +61,7 @@ export function AnalyticsOverview({
           <p className="mt-1 text-xs text-slate-500">
             {dataSource === "supabase"
               ? "Últimos 30 registros no Supabase"
-              : "Dados da sessão de demonstração"}
+              : "Registrados na vitrine interativa"}
           </p>
         </div>
 

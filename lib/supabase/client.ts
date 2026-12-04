@@ -1,25 +1,14 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-let browserClient: SupabaseClient | null = null;
-
+/**
+ * Este projeto opera em modo vitrine/demo interativa autossuficiente
+ * (demo-store + fallback-data em memória), sem exigir configuração
+ * de banco externo ou variáveis NEXT_PUBLIC_SUPABASE_*.
+ */
 export function isSupabasePublicConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
-  );
+  return false;
 }
 
 export function getSupabaseBrowserClient(): SupabaseClient | null {
-  if (!isSupabasePublicConfigured()) {
-    return null;
-  }
-
-  if (!browserClient) {
-    browserClient = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!.trim(),
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!.trim()
-    );
-  }
-
-  return browserClient;
+  return null;
 }

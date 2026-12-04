@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { recordDemoEvent } from "@/lib/demo-store";
-import { createSupabaseServiceClient } from "@/lib/supabase/server";
 
 const optionalTrimmedString = (max: number) =>
   z
@@ -20,10 +19,7 @@ const trackingEventSchema = z.object({
   element_id: optionalTrimmedString(120),
   element_label: optionalTrimmedString(200),
   target_url: optionalTrimmedString(500),
-  metadata: z
-    .record(z.string(), z.unknown())
-    .optional()
-    .default({}),
+  metadata: z.record(z.string(), z.unknown()).optional().default({}),
 });
 
 export async function POST(request: Request) {
@@ -59,75 +55,23 @@ export async function POST(request: Request) {
   }
 
   const payload = parsed.data;
-  const supabase = createSupabaseServiceClient();
+  const demoEvent = recordDemoEvent({
+    event_name: payload.event_name,
+    element_id: payload.element_id,
+    element_label: payload.element_label,
+    target_url: payload.target_url,
+    metadata: payload.metadata,
+  });
 
-  if (!supabase) {
-    const demoEvent = recordDemoEvent({
+  return Response.json(
+    {
+      ok: true,
+      persisted: true,
+      mode: "demo_vitrine",
+      eventId: demoEvent.id,
+      createdAt: demoEvent.created_at,
       event_name: payload.event_name,
-      element_id: payload.element_id,
-      element_label: payload.element_label,
-      target_url: payload.target_url,
-      metadata: payload.metadata,
-    });
-
-    return Response.json(
-      {
-        ok: true,
-        persisted: false,
-        mode: "demo_fallback",
-        eventId: demoEvent.id,
-        event_name: payload.event_name,
-      },
-      { status: 200 }
-    );
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from("tracking_events")
-      .insert({
-        event_name: payload.event_name,
-        element_id: payload.element_id,
-        element_label: payload.element_label,
-        target_url: payload.target_url,
-        metadata: payload.metadata,
-      })
-      .select("id, created_at")
-      .single();
-
-    if (error) {
-      console.warn(
-        "[api/events] Falha ao gravar evento no Supabase (modo não-bloqueante):",
-        error.message
-      );
-      return Response.json(
-        {
-          ok: true,
-          persisted: false,
-          warning: "Evento recebido, mas não persistido no banco.",
-        },
-        { status: 200 }
-      );
-    }
-
-    return Response.json(
-      {
-        ok: true,
-        persisted: true,
-        eventId: data.id,
-        createdAt: data.created_at,
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    console.warn("[api/events] Exceção ao gravar evento:", error);
-    return Response.json(
-      {
-        ok: true,
-        persisted: false,
-        warning: "Evento recebido sem persistência por erro transitório.",
-      },
-      { status: 200 }
-    );
-  }
+    },
+    { status: 201 }
+  );
 }

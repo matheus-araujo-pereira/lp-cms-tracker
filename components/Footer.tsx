@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { SiteSettings } from "@/lib/types";
+import type { DataSourceMode, SiteSettings } from "@/lib/types";
 
 interface FooterProps {
   settings: SiteSettings;
-  dataSource: "supabase" | "fallback";
+  dataSource: DataSourceMode;
 }
 
 export function Footer({ settings, dataSource }: FooterProps) {
@@ -15,15 +15,17 @@ export function Footer({ settings, dataSource }: FooterProps) {
             {settings.brand_name}
           </p>
           <p className="text-xs text-slate-400">
-            Case full-stack de Landing Page comercial com CMS enxuto, captação
-            de leads e tracking em Next.js + Supabase.
+            Vitrine demonstrativa full-stack de Landing Page comercial com CMS
+            sem código, captação de leads e tracking em Next.js.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <span className="rounded-full border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-slate-300">
-            Fonte:{" "}
-            {dataSource === "supabase" ? "Supabase Live" : "Seed Local Fallback"}
+            Modo:{" "}
+            {dataSource === "supabase"
+              ? "Supabase Live"
+              : "Vitrine Interativa"}
           </span>
           <Link
             href="/admin"

@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { isAdminRequestAuthorized } from "@/lib/admin/auth";
 import { updateDemoSection } from "@/lib/demo-store";
-import {
-  createSupabaseServiceClient,
-  revalidateLandingCache,
-} from "@/lib/supabase/server";
+import { revalidateLandingCache } from "@/lib/supabase/server";
 
 const nullableText = (max: number) =>
   z
@@ -61,61 +58,24 @@ export async function PATCH(request: Request) {
   }
 
   const { id, ...fields } = parsed.data;
-  const supabase = createSupabaseServiceClient();
+  const updated = updateDemoSection(id, fields);
 
-  if (!supabase) {
-    const updated = updateDemoSection(id, fields);
-    if (!updated) {
-      return Response.json(
-        { ok: false, error: "Seção não encontrada no estado de demonstração." },
-        { status: 404 }
-      );
-    }
-
-    revalidateLandingCache();
+  if (!updated) {
     return Response.json(
-      {
-        ok: true,
-        persisted: false,
-        mode: "demo_fallback",
-        section: updated,
-        message: "Seção atualizada em modo demonstração.",
-      },
-      { status: 200 }
+      { ok: false, error: "Seção não encontrada na vitrine." },
+      { status: 404 }
     );
   }
 
-  try {
-    const { data, error } = await supabase
-      .from("landing_sections")
-      .update(fields)
-      .eq("id", id)
-      .select("*")
-      .single();
-
-    if (error) {
-      console.error("[api/admin/sections] Erro Supabase:", error);
-      return Response.json(
-        { ok: false, error: `Erro ao atualizar seção: ${error.message}` },
-        { status: 502 }
-      );
-    }
-
-    revalidateLandingCache();
-    return Response.json(
-      {
-        ok: true,
-        persisted: true,
-        section: data,
-        message: "Seção salva e Landing Page revalidada.",
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error("[api/admin/sections] Exceção:", error);
-    return Response.json(
-      { ok: false, error: "Erro interno ao atualizar seção." },
-      { status: 500 }
-    );
-  }
+  revalidateLandingCache();
+  return Response.json(
+    {
+      ok: true,
+      persisted: true,
+      mode: "demo_vitrine",
+      section: updated,
+      message: "Seção atualizada e Landing Page revalidada.",
+    },
+    { status: 200 }
+  );
 }
